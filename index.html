@@ -1,11 +1,1450 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ark: Survival Ascended Companion</title>
+  <style>
+    :root {
+      --bg: #0b1118;
+      --card: #121c27;
+      --card-hover: #172433;
+      --border: #1e3347;
+      --teal: #2dd4bf;
+      --teal-dim: rgba(45, 212, 191, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.14);
+      --blue: #38bdf8;
+      --text: #e2e8f0;
+      --muted: #8fa3b8;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 18px 64px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+      color: var(--teal);
+      text-transform: uppercase;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 460px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      overflow: visible;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2.ko-title { color: var(--teal); }
+    .card h2.tame-title { color: var(--amber); }
+    .card h2.boss-title { color: var(--purple); }
+    .card h2.cave-title { color: var(--blue); }
+
+    .field {
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: #0d151f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--teal);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Searchable Dropdown */
+    .search-select {
+      position: relative;
+      z-index: 10;
+    }
+
+    .search-select.is-open {
+      z-index: 50;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      right: 0;
+      max-height: 230px;
+      overflow-y: auto;
+      background: #0d151f;
+      border: 1px solid var(--teal);
+      border-radius: 8px;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .dropdown-list.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(30, 51, 71, 0.45);
+      user-select: none;
+    }
+
+    .dropdown-item:hover {
+      background: var(--teal-dim);
+      color: var(--teal);
+    }
+
+    .dropdown-item span.tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #172433;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Headshot box */
+    .hs-box {
+      background: #0d151f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      margin-bottom: 15px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .toggle-row span {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .toggle-row small {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .hs-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: block;
+    }
+
+    .hs-override-row {
+      margin-top: 8px;
+      display: none;
+    }
+
+    .hs-override-row.visible {
+      display: block;
+    }
+
+    /* Results */
+    .results {
+      background: #0d151f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 16px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(30, 51, 71, 0.55);
+      font-size: 0.95rem;
+      gap: 10px;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-val {
+      font-weight: 700;
+      font-size: 1.04rem;
+      color: var(--teal);
+      text-align: right;
+    }
+
+    .stat-val.amber { color: var(--amber); }
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.purple { color: var(--purple); }
+
+    /* HUGE "FULLY TAMED!" BUTTON */
+    .btn-full-tamed {
+      width: 100%;
+      margin-top: 18px;
+      padding: 20px 24px;
+      border: 2px solid #5eead4;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f766e, #2dd4bf, #f59e0b, #a78bfa);
+      background-size: 300% 300%;
+      color: #06131c;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(45, 212, 191, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      animation: tamedGradient 4s ease infinite;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-full-tamed:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 38px rgba(45, 212, 191, 0.8), 0 0 18px rgba(245, 158, 11, 0.6);
+    }
+
+    .btn-full-tamed:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes tamedGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* CELEBRATION OVERLAY */
+    #celebration-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: radial-gradient(circle, rgba(45,212,191,0.18) 0%, rgba(11,17,24,0.82) 70%);
+      backdrop-filter: blur(4px);
+    }
+
+    #celebration-overlay.active {
+      display: flex;
+      pointer-events: auto;
+      animation: overlayFadeIn 0.25s ease forwards;
+    }
+
+    @keyframes overlayFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .shockwave {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--teal);
+      box-shadow: 0 0 30px var(--teal), inset 0 0 20px var(--amber);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #celebration-overlay.active .shockwave.sw1 {
+      animation: shockwaveExpand 1.2s ease-out infinite;
+    }
+    #celebration-overlay.active .shockwave.sw2 {
+      border-color: var(--amber);
+      box-shadow: 0 0 30px var(--amber);
+      animation: shockwaveExpand 1.2s ease-out 0.4s infinite;
+    }
+
+    @keyframes shockwaveExpand {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(12); opacity: 0; }
+    }
+
+    .celebration-banner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 36px 42px;
+      border-radius: 22px;
+      background: rgba(12, 20, 30, 0.9);
+      border: 2px solid var(--teal);
+      box-shadow: 0 0 60px rgba(45, 212, 191, 0.65), 0 0 25px rgba(245, 158, 11, 0.45);
+      animation: bannerPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+      max-width: 90vw;
+    }
+
+    @keyframes bannerPop {
+      0% { transform: scale(0.2) rotate(-6deg); opacity: 0; }
+      65% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .celebration-banner .sub {
+      font-size: 0.95rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .celebration-banner h3 {
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 900;
+      margin: 10px 0 6px;
+      background: linear-gradient(90deg, #2dd4bf, #fde047, #f59e0b, #c084fc, #2dd4bf);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 1.8s linear infinite;
+    }
+
+    @keyframes textShimmer {
+      to { background-position: 200% center; }
+    }
+
+    .celebration-banner .dino-line {
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      color: #f8fafc;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .btn-close-celeb {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 10px;
+      background: var(--teal);
+      color: #06211e;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.5);
+    }
+
+    .btn-close-celeb:hover { opacity: 0.9; transform: scale(1.03); }
+
+    /* Boss Checklist */
+    .btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-reset { background: #1e3347; color: var(--text); }
+
+    .checklist {
+      list-style: none;
+      margin-top: 8px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      background: #121c27;
+      border: 1px solid rgba(30, 51, 71, 0.7);
+      border-radius: 8px;
+      margin-bottom: 7px;
+      transition: background 0.15s;
+    }
+
+    .checklist li:hover { background: var(--card-hover); }
+
+    .checklist li label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--text);
+      font-size: 0.94rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .checklist li input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--purple);
+      cursor: pointer;
+    }
+
+    .checklist li.done label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badge-type {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--purple-dim);
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .badge-type.apex {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .checklist-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Cave Prep */
+    .cave-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .cave-tag {
+      font-size: 0.79rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #172433;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .cave-tag.warn {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .cave-tip {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      background: #121c27;
+      border-left: 3px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Collapsible Notes */
+    details {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 20px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--teal);
+      font-size: 0.96rem;
+    }
+
+    details p, details ul {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    details ul { padding-left: 18px; }
+    code {
+      background: #0d151f;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: var(--amber);
+    }
+  </style>
 </head>
-
-
 <body>
-<h1>This is my first website</h1>
-  <p>My name is Vlad Bennett</p>
+  <!-- FULL-SCREEN CELEBRATION OVERLAY -->
+  <div id="celebration-overlay" role="dialog" aria-live="polite">
+    <canvas id="fx-canvas"></canvas>
+    <div class="shockwave sw1"></div>
+    <div class="shockwave sw2"></div>
+    <div class="celebration-banner">
+      <div class="sub">✨ Tame Complete ✨</div>
+      <h3>FULLY TAMED!</h3>
+      <div class="dino-line" id="celeb-dino-line">Level 150 Argentavis joined your tribe!</div>
+      <button class="btn-close-celeb" id="btn-close-celeb">Awesome! Back to Ark</button>
+    </div>
+  </div>
 
+  <div class="container">
+    <header>
+      <h1>Ark: Survival Ascended Companion</h1>
+      <p>The Island Knockout Calculator, Taming & Narcotics Estimator, Boss Tribute Checklist, and Cave Prep Guide</p>
+    </header>
+
+    <!-- ROW 1: KNOCKOUT & TAMING -->
+    <div class="grid">
+      <!-- KNOCKOUT CALCULATOR -->
+      <section class="card">
+        <h2 class="ko-title">🎯 Knockout (Torpor) Calculator</h2>
+
+        <div class="field search-select" id="ko-dino-wrap">
+          <label for="ko-dino-search">Creature (Search & Select)</label>
+          <input type="text" id="ko-dino-search" placeholder="Search dino (e.g. Rex, Arg, Giga)..." autocomplete="off" />
+          <div class="dropdown-list" id="ko-dino-list"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="ko-level">Creature Level</label>
+            <input type="number" id="ko-level" value="150" min="1" max="1500" />
+          </div>
+          <div class="field">
+            <label for="ko-dmg">Weapon Damage %</label>
+            <input type="number" id="ko-dmg" value="100" min="100" max="755" />
+          </div>
+        </div>
+
+        <div class="field search-select" id="weapon-wrap">
+          <label for="weapon-search">Weapon (Search & Select)</label>
+          <input type="text" id="weapon-search" placeholder="Search weapon (e.g. Longneck, Slingshot, Fist)..." autocomplete="off" />
+          <div class="dropdown-list" id="weapon-list"></div>
+        </div>
+
+        <div class="field">
+          <label for="ammo-select">Ammo Type</label>
+          <select id="ammo-select"></select>
+        </div>
+
+        <div class="hs-box">
+          <label class="toggle-row" for="headshot-toggle">
+            <span>Headshot Multiplier <small id="hs-mult-badge">(x1.0)</small></span>
+            <input type="checkbox" id="headshot-toggle" />
+          </label>
+          <span class="hs-note" id="hs-note"></span>
+          <div class="hs-override-row" id="hs-override-row">
+            <label for="hs-override" style="font-size:0.78rem; margin-bottom:4px;">Multiplier Override (optional)</label>
+            <select id="hs-override">
+              <option value="auto">Use Dino Default</option>
+              <option value="1.5">Force x1.5</option>
+              <option value="2.0">Force x2.0</option>
+              <option value="2.5">Force x2.5</option>
+              <option value="3.0">Force x3.0</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="results">
+          <div class="stat-row">
+            <span>Estimated Creature Torpor</span>
+            <span class="stat-val" id="res-torpor">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Torpor per Hit / Shot</span>
+            <span class="stat-val" id="res-torpor-shot">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Hits / Ammo Needed</span>
+            <span class="stat-val" id="res-shots">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAMING & NARCOTICS CALCULATOR -->
+      <section class="card">
+        <h2 class="tame-title">🍖 Taming & Narcotics Calculator</h2>
+
+        <div class="field search-select" id="tame-dino-wrap">
+          <label for="tame-dino-search">Creature (Search & Select)</label>
+          <input type="text" id="tame-dino-search" placeholder="Search dino..." autocomplete="off" />
+          <div class="dropdown-list" id="tame-dino-list"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="tame-level">Creature Level</label>
+            <input type="number" id="tame-level" value="150" min="1" max="1500" />
+          </div>
+          <div class="field">
+            <label for="tame-food">Preferred Food</label>
+            <select id="tame-food"></select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="tame-speed">Taming Speed (x)</label>
+            <input type="number" id="tame-speed" value="1" min="0.1" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="eat-speed">Dino Eat Speed (x)</label>
+            <input type="number" id="eat-speed" value="1" min="0.1" step="0.5" />
+          </div>
+        </div>
+
+        <div class="results">
+          <div class="stat-row">
+            <span>Estimated Taming Time</span>
+            <span class="stat-val amber" id="res-tame-time">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Food Needed</span>
+            <span class="stat-val amber" id="res-food-qty">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Narcotics Needed (est.)</span>
+            <span class="stat-val amber" id="res-narcotics">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Narcoberry Equivalent</span>
+            <span class="stat-val amber" id="res-narcoberries">—</span>
+          </div>
+        </div>
+
+        <!-- HUGE CELEBRATION BUTTON -->
+        <button class="btn-full-tamed" id="btn-full-tamed">
+          🦖 FULLY TAMED! 🎉
+        </button>
+      </section>
+    </div>
+
+    <!-- ROW 2: BOSS CHECKLIST & CAVE PREP -->
+    <div class="grid">
+      <!-- BOSS FIGHT & TRIBUTE CHECKLIST -->
+      <section class="card">
+        <h2 class="boss-title">🏆 Boss Fight & Tribute Checklist</h2>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="boss-select">Boss</label>
+            <select id="boss-select">
+              <option value="broodmother">Broodmother Lysrix</option>
+              <option value="megapithecus">Megapithecus</option>
+              <option value="dragon">Dragon</option>
+              <option value="overseer">Overseer (Tek Cave)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="boss-diff">Difficulty</label>
+            <select id="boss-diff">
+              <option value="gamma">Gamma</option>
+              <option value="beta">Beta</option>
+              <option value="alpha">Alpha</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="results" style="margin-top: 6px;">
+          <div class="stat-row" style="padding-top:0;">
+            <span>Min Player Level</span>
+            <span class="stat-val purple" id="boss-min-lvl">—</span>
+          </div>
+          <ul class="checklist" id="boss-checklist"></ul>
+          <div class="checklist-meta">
+            <span id="boss-progress-text">0 / 0 collected (saved automatically)</span>
+            <button class="btn btn-reset" id="btn-clear-boss" style="flex:0 0 auto; padding:5px 10px; font-size:0.78rem;">Reset Checks</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAVE PREP & ARTIFACT TRACKER -->
+      <section class="card">
+        <h2 class="cave-title">🦇 Cave Prep & Artifact Tracker</h2>
+
+        <div class="field">
+          <label for="cave-select">Artifact / Cave</label>
+          <select id="cave-select"></select>
+        </div>
+
+        <div class="results" style="margin-top: 6px;">
+          <div class="stat-row">
+            <span>Cave Name</span>
+            <span class="stat-val blue" id="cave-name">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Approx. Entrance (Lat / Lon)</span>
+            <span class="stat-val blue" id="cave-coords">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Difficulty</span>
+            <span class="stat-val blue" id="cave-diff">—</span>
+          </div>
+          <div class="stat-row">
+            <span>Recommended Dinos</span>
+            <span class="stat-val" id="cave-dinos" style="font-size:0.9rem;">—</span>
+          </div>
+
+          <div class="cave-tags" id="cave-hazards"></div>
+          <div class="cave-tip" id="cave-tip"></div>
+        </div>
+      </section>
+    </div>
+
+    <details>
+      <summary>How the Math Works & Notes on Saved Data</summary>
+      <p>
+        Creature torpor, drain, and affinity values, as well as cave coordinates, are approximate estimates for <strong>Ark: Survival Ascended (The Island)</strong>.
+        You can tweak any values inside the <code>CREATURES</code>, <code>WEAPONS</code>, <code>FOODS</code>, <code>BOSSES</code>, and <code>CAVES</code> objects in the script.
+      </p>
+      <ul>
+        <li><strong>Boss Checklist Saving:</strong> Your checked artifacts and apex drops are saved automatically in your browser's <code>localStorage</code> so they stay checked even after refreshing or closing the tab.</li>
+        <li><strong>Headshot Multiplier:</strong> Multiplies torpor dealt per shot when toggled on (many large dinos like Rex have no bonus by default, so you can use the <strong>Multiplier Override</strong> dropdown to force one).</li>
+        <li><strong>Celebration Button:</strong> Press <strong>FULLY TAMED!</strong> when your creature wakes up to launch full-screen fireworks, confetti, shockwaves, and a victory fanfare!</li>
+      </ul>
+    </details>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // --- DATA: CREATURES, WEAPONS, FOODS ---
+      const CREATURES = [
+        { name: "Allosaurus", diet: "carnivore", baseTorpor: 1000, torporDrain: 2.2, affinityBase: 1900, headshot: 1.0 },
+        { name: "Ankylosaurus", diet: "herbivore", baseTorpor: 420, torporDrain: 0.7, affinityBase: 1300, headshot: 1.0 },
+        { name: "Anglerfish", diet: "carnivore", baseTorpor: 300, torporDrain: 0.9, affinityBase: 1200, headshot: 1.0 },
+        { name: "Araneo", diet: "carnivore", baseTorpor: 80, torporDrain: 0.4, affinityBase: 600, headshot: 1.0 },
+        { name: "Archaeopteryx", diet: "carnivore", baseTorpor: 120, torporDrain: 0.5, affinityBase: 700, headshot: 1.0 },
+        { name: "Argentavis", diet: "carnivore", baseTorpor: 600, torporDrain: 0.9, affinityBase: 1500, headshot: 2.0 },
+        { name: "Baryonyx", diet: "carnivore", baseTorpor: 400, torporDrain: 1.1, affinityBase: 1600, headshot: 1.0 },
+        { name: "Beelzebufo", diet: "carnivore", baseTorpor: 220, torporDrain: 0.5, affinityBase: 1100, headshot: 1.0 },
+        { name: "Brontosaurus", diet: "herbivore", baseTorpor: 1900, torporDrain: 1.5, affinityBase: 2600, headshot: 1.0 },
+        { name: "Carbonemys", diet: "herbivore", baseTorpor: 275, torporDrain: 0.5, affinityBase: 900, headshot: 1.0 },
+        { name: "Carnotaurus", diet: "carnivore", baseTorpor: 350, torporDrain: 1.0, affinityBase: 1300, headshot: 1.0 },
+        { name: "Castoroides", diet: "herbivore", baseTorpor: 350, torporDrain: 1.8, affinityBase: 1400, headshot: 1.0 },
+        { name: "Compy", diet: "carnivore", baseTorpor: 25, torporDrain: 0.3, affinityBase: 300, headshot: 2.0 },
+        { name: "Daeodon", diet: "carnivore", baseTorpor: 800, torporDrain: 3.5, affinityBase: 1900, headshot: 1.0 },
+        { name: "Dilophosaur", diet: "carnivore", baseTorpor: 75, torporDrain: 0.3, affinityBase: 400, headshot: 2.5 },
+        { name: "Dimetrodon", diet: "carnivore", baseTorpor: 750, torporDrain: 2.5, affinityBase: 1400, headshot: 1.0 },
+        { name: "Dimorphodon", diet: "carnivore", baseTorpor: 100, torporDrain: 0.5, affinityBase: 600, headshot: 2.5 },
+        { name: "Dire Bear", diet: "herbivore", baseTorpor: 500, torporDrain: 1.4, affinityBase: 1500, headshot: 1.0 },
+        { name: "Direwolf", diet: "carnivore", baseTorpor: 450, torporDrain: 1.2, affinityBase: 1200, headshot: 2.5 },
+        { name: "Dodo", diet: "herbivore", baseTorpor: 30, torporDrain: 0.15, affinityBase: 250, headshot: 2.5 },
+        { name: "Doedicurus", diet: "herbivore", baseTorpor: 800, torporDrain: 1.0, affinityBase: 1500, headshot: 1.0 },
+        { name: "Dunkleosteus", diet: "carnivore", baseTorpor: 1150, torporDrain: 1.8, affinityBase: 2000, headshot: 1.0 },
+        { name: "Gallimimus", diet: "herbivore", baseTorpor: 420, torporDrain: 1.5, affinityBase: 1300, headshot: 1.0 },
+        { name: "Giganotosaurus", diet: "carnivore", baseTorpor: 10000, torporDrain: 24.0, affinityBase: 6500, headshot: 1.0 },
+        { name: "Hyaenodon", diet: "carnivore", baseTorpor: 250, torporDrain: 0.8, affinityBase: 900, headshot: 1.0 },
+        { name: "Iguanodon", diet: "herbivore", baseTorpor: 210, torporDrain: 0.5, affinityBase: 1000, headshot: 1.0 },
+        { name: "Kairuku", diet: "carnivore", baseTorpor: 300, torporDrain: 0.6, affinityBase: 800, headshot: 1.0 },
+        { name: "Kaprosuchus", diet: "carnivore", baseTorpor: 200, torporDrain: 0.9, affinityBase: 1100, headshot: 1.0 },
+        { name: "Kentrosaurus", diet: "herbivore", baseTorpor: 500, torporDrain: 1.0, affinityBase: 1300, headshot: 1.0 },
+        { name: "Mammoth", diet: "herbivore", baseTorpor: 550, torporDrain: 1.2, affinityBase: 1700, headshot: 1.0 },
+        { name: "Megalania", diet: "carnivore", baseTorpor: 700, torporDrain: 1.8, affinityBase: 1600, headshot: 1.0 },
+        { name: "Megaloceros", diet: "herbivore", baseTorpor: 175, torporDrain: 0.5, affinityBase: 800, headshot: 2.0 },
+        { name: "Megalodon", diet: "carnivore", baseTorpor: 800, torporDrain: 1.4, affinityBase: 1500, headshot: 1.0 },
+        { name: "Megalosaurus", diet: "carnivore", baseTorpor: 775, torporDrain: 2.2, affinityBase: 2000, headshot: 1.0 },
+        { name: "Megatherium", diet: "herbivore", baseTorpor: 650, torporDrain: 1.3, affinityBase: 1800, headshot: 1.0 },
+        { name: "Microraptor", diet: "carnivore", baseTorpor: 75, torporDrain: 0.4, affinityBase: 500, headshot: 1.0 },
+        { name: "Mosasaurus", diet: "carnivore", baseTorpor: 3000, torporDrain: 6.5, affinityBase: 3800, headshot: 1.0 },
+        { name: "Oviraptor", diet: "carnivore", baseTorpor: 125, torporDrain: 0.4, affinityBase: 700, headshot: 1.0 },
+        { name: "Pachy", diet: "herbivore", baseTorpor: 160, torporDrain: 0.5, affinityBase: 700, headshot: 1.0 },
+        { name: "Pachyrhinosaurus", diet: "herbivore", baseTorpor: 450, torporDrain: 0.8, affinityBase: 1200, headshot: 1.0 },
+        { name: "Paraceratherium", diet: "herbivore", baseTorpor: 1300, torporDrain: 1.5, affinityBase: 2100, headshot: 1.0 },
+        { name: "Parasaur", diet: "herbivore", baseTorpor: 150, torporDrain: 0.4, affinityBase: 600, headshot: 2.0 },
+        { name: "Pegomastax", diet: "herbivore", baseTorpor: 30, torporDrain: 0.2, affinityBase: 300, headshot: 1.0 },
+        { name: "Pelagornis", diet: "carnivore", baseTorpor: 120, torporDrain: 0.5, affinityBase: 700, headshot: 2.0 },
+        { name: "Phiomia", diet: "herbivore", baseTorpor: 240, torporDrain: 0.5, affinityBase: 700, headshot: 2.0 },
+        { name: "Plesiosaur", diet: "carnivore", baseTorpor: 1600, torporDrain: 3.5, affinityBase: 2600, headshot: 1.0 },
+        { name: "Procoptodon", diet: "herbivore", baseTorpor: 350, torporDrain: 1.0, affinityBase: 1200, headshot: 1.0 },
+        { name: "Pteranodon", diet: "carnivore", baseTorpor: 120, torporDrain: 0.5, affinityBase: 650, headshot: 2.5 },
+        { name: "Pulmonoscorpius", diet: "carnivore", baseTorpor: 150, torporDrain: 0.4, affinityBase: 800, headshot: 1.0 },
+        { name: "Purlovia", diet: "carnivore", baseTorpor: 400, torporDrain: 1.2, affinityBase: 1300, headshot: 1.0 },
+        { name: "Quetzal", diet: "carnivore", baseTorpor: 1850, torporDrain: 3.5, affinityBase: 3000, headshot: 1.0 },
+        { name: "Raptor", diet: "carnivore", baseTorpor: 180, torporDrain: 0.6, affinityBase: 850, headshot: 2.5 },
+        { name: "Rex", diet: "carnivore", baseTorpor: 1550, torporDrain: 2.5, affinityBase: 2800, headshot: 1.0 },
+        { name: "Sabertooth", diet: "carnivore", baseTorpor: 500, torporDrain: 1.0, affinityBase: 1100, headshot: 2.0 },
+        { name: "Sarco", diet: "carnivore", baseTorpor: 400, torporDrain: 0.9, affinityBase: 1200, headshot: 1.0 },
+        { name: "Spino", diet: "carnivore", baseTorpor: 850, torporDrain: 3.0, affinityBase: 2600, headshot: 1.0 },
+        { name: "Stegosaurus", diet: "herbivore", baseTorpor: 500, torporDrain: 0.8, affinityBase: 1300, headshot: 1.0 },
+        { name: "Tapejara", diet: "carnivore", baseTorpor: 450, torporDrain: 1.1, affinityBase: 1500, headshot: 1.5 },
+        { name: "Terror Bird", diet: "carnivore", baseTorpor: 300, torporDrain: 1.0, affinityBase: 1100, headshot: 1.0 },
+        { name: "Therizinosaurus", diet: "herbivore", baseTorpor: 925, torporDrain: 3.2, affinityBase: 2800, headshot: 1.0 },
+        { name: "Thylacoleo", diet: "carnivore", baseTorpor: 700, torporDrain: 2.0, affinityBase: 1800, headshot: 1.0 },
+        { name: "Titanosaur", diet: "herbivore", baseTorpor: 25000, torporDrain: 0.0, affinityBase: 10000, headshot: 1.0 },
+        { name: "Triceratops", diet: "herbivore", baseTorpor: 250, torporDrain: 0.6, affinityBase: 1100, headshot: 1.0 },
+        { name: "Woolly Rhino", diet: "herbivore", baseTorpor: 600, torporDrain: 1.1, affinityBase: 1500, headshot: 1.0 },
+        { name: "Yutyrannus", diet: "carnivore", baseTorpor: 1550, torporDrain: 2.6, affinityBase: 2600, headshot: 1.0 }
+      ];
+
+      const WEAPONS = [
+        { name: "Fists", ammo: [{ name: "Bare Hands", torpor: 14 }] },
+        { name: "Wooden Club", ammo: [{ name: "Melee Swing", torpor: 26 }] },
+        { name: "Slingshot", ammo: [{ name: "Stones / Rocks", torpor: 23.8 }] },
+        { name: "Boomerang", ammo: [{ name: "Thrown Boomerang", torpor: 45 }] },
+        { name: "Bow", ammo: [{ name: "Tranq Arrow", torpor: 90 }] },
+        { name: "Crossbow", ammo: [{ name: "Tranq Arrow", torpor: 157.5 }] },
+        { name: "Compound Bow", ammo: [{ name: "Tranq Arrow", torpor: 121.5 }] },
+        { name: "Longneck Rifle", ammo: [{ name: "Tranq Dart", torpor: 221 }, { name: "Shocking Tranq Dart", torpor: 442 }] },
+        { name: "Harpoon Launcher", ammo: [{ name: "Tranq Spear Bolt", torpor: 216 }] },
+        { name: "Electric Prod", ammo: [{ name: "Shock Charge", torpor: 266 }] }
+      ];
+
+      const FOODS = {
+        carnivore: [
+          { name: "Extraordinary Kibble", affinity: 400, eatSec: 30 },
+          { name: "Exceptional Kibble", affinity: 320, eatSec: 30 },
+          { name: "Raw Mutton", affinity: 187.5, eatSec: 28 },
+          { name: "Raw Prime Meat", affinity: 150, eatSec: 30 },
+          { name: "Raw Meat", affinity: 50, eatSec: 30 }
+        ],
+        herbivore: [
+          { name: "Extraordinary Kibble", affinity: 400, eatSec: 30 },
+          { name: "Exceptional Kibble", affinity: 320, eatSec: 30 },
+          { name: "Crops (Longrass/Savoroot/etc.)", affinity: 40, eatSec: 25 },
+          { name: "Mejoberry", affinity: 30, eatSec: 20 },
+          { name: "Other Berries", affinity: 20, eatSec: 20 }
+        ]
+      };
+
+      const BOSSES = {
+        broodmother: {
+          gamma: { minLvl: 30, items: [
+            { name: "Artifact of the Clever", type: "artifact" },
+            { name: "Artifact of the Hunter", type: "artifact" },
+            { name: "Artifact of the Massive", type: "artifact" }
+          ]},
+          beta: { minLvl: 50, items: [
+            { name: "Artifact of the Clever", type: "artifact" },
+            { name: "Artifact of the Hunter", type: "artifact" },
+            { name: "Artifact of the Massive", type: "artifact" },
+            { name: "5× Argentavis Talon", type: "apex" },
+            { name: "5× Sarcosuchus Skin", type: "apex" },
+            { name: "5× Sauropod Vertebra", type: "apex" },
+            { name: "5× Titanoboa Venom", type: "apex" }
+          ]},
+          alpha: { minLvl: 70, items: [
+            { name: "Artifact of the Clever", type: "artifact" },
+            { name: "Artifact of the Hunter", type: "artifact" },
+            { name: "Artifact of the Massive", type: "artifact" },
+            { name: "10× Argentavis Talon", type: "apex" },
+            { name: "10× Sarcosuchus Skin", type: "apex" },
+            { name: "10× Sauropod Vertebra", type: "apex" },
+            { name: "10× Titanoboa Venom", type: "apex" }
+          ]}
+        },
+        megapithecus: {
+          gamma: { minLvl: 45, items: [
+            { name: "Artifact of the Brute", type: "artifact" },
+            { name: "Artifact of the Devourer", type: "artifact" },
+            { name: "Artifact of the Pack", type: "artifact" }
+          ]},
+          beta: { minLvl: 65, items: [
+            { name: "Artifact of the Brute", type: "artifact" },
+            { name: "Artifact of the Devourer", type: "artifact" },
+            { name: "Artifact of the Pack", type: "artifact" },
+            { name: "5× Megalania Toxin", type: "apex" },
+            { name: "5× Megalodon Tooth", type: "apex" },
+            { name: "5× Spinosaurus Sail", type: "apex" },
+            { name: "5× Therizino Claws", type: "apex" },
+            { name: "5× Thylacoleo Hook-Claw", type: "apex" }
+          ]},
+          alpha: { minLvl: 85, items: [
+            { name: "Artifact of the Brute", type: "artifact" },
+            { name: "Artifact of the Devourer", type: "artifact" },
+            { name: "Artifact of the Pack", type: "artifact" },
+            { name: "10× Megalania Toxin", type: "apex" },
+            { name: "10× Megalodon Tooth", type: "apex" },
+            { name: "10× Spinosaurus Sail", type: "apex" },
+            { name: "10× Therizino Claws", type: "apex" },
+            { name: "10× Thylacoleo Hook-Claw", type: "apex" }
+          ]}
+        },
+        dragon: {
+          gamma: { minLvl: 55, items: [
+            { name: "Artifact of the Cunning", type: "artifact" },
+            { name: "Artifact of the Immune", type: "artifact" },
+            { name: "Artifact of the Skylord", type: "artifact" },
+            { name: "Artifact of the Strong", type: "artifact" }
+          ]},
+          beta: { minLvl: 75, items: [
+            { name: "Artifact of the Cunning", type: "artifact" },
+            { name: "Artifact of the Immune", type: "artifact" },
+            { name: "Artifact of the Skylord", type: "artifact" },
+            { name: "Artifact of the Strong", type: "artifact" },
+            { name: "5× Allosaurus Brain", type: "apex" },
+            { name: "5× Basilosaurus Blubber", type: "apex" },
+            { name: "1× Giganotosaurus Heart", type: "apex" },
+            { name: "5× Tusoteuthis Tentacle", type: "apex" },
+            { name: "5× Tyrannosaurus Arm", type: "apex" },
+            { name: "5× Yutyrannus Lungs", type: "apex" }
+          ]},
+          alpha: { minLvl: 100, items: [
+            { name: "Artifact of the Cunning", type: "artifact" },
+            { name: "Artifact of the Immune", type: "artifact" },
+            { name: "Artifact of the Skylord", type: "artifact" },
+            { name: "Artifact of the Strong", type: "artifact" },
+            { name: "10× Allosaurus Brain", type: "apex" },
+            { name: "10× Basilosaurus Blubber", type: "apex" },
+            { name: "2× Giganotosaurus Heart", type: "apex" },
+            { name: "10× Tusoteuthis Tentacle", type: "apex" },
+            { name: "10× Tyrannosaurus Arm", type: "apex" },
+            { name: "10× Yutyrannus Lungs", type: "apex" }
+          ]}
+        },
+        overseer: {
+          gamma: { minLvl: 60, items: [
+            { name: "Gamma Broodmother Trophy", type: "apex" },
+            { name: "Gamma Megapithecus Trophy", type: "apex" },
+            { name: "Gamma Dragon Trophy", type: "apex" }
+          ]},
+          beta: { minLvl: 80, items: [
+            { name: "Beta Broodmother Trophy", type: "apex" },
+            { name: "Beta Megapithecus Trophy", type: "apex" },
+            { name: "Beta Dragon Trophy", type: "apex" },
+            { name: "Alpha Raptor Claw", type: "apex" },
+            { name: "Alpha Carnotaurus Arm", type: "apex" },
+            { name: "Alpha Tyrannosaur Tooth", type: "apex" }
+          ]},
+          alpha: { minLvl: 100, items: [
+            { name: "Alpha Broodmother Trophy", type: "apex" },
+            { name: "Alpha Megapithecus Trophy", type: "apex" },
+            { name: "Alpha Dragon Trophy", type: "apex" },
+            { name: "Alpha Raptor Claw", type: "apex" },
+            { name: "Alpha Carnotaurus Arm", type: "apex" },
+            { name: "Alpha Tyrannosaur Tooth", type: "apex" },
+            { name: "Alpha Megalodon Fin", type: "apex" },
+            { name: "Alpha Mosasaur Tooth", type: "apex" },
+            { name: "Alpha Tusoteuthis Eye", type: "apex" },
+            { name: "Alpha Leedsichthys Blubber", type: "apex" }
+          ]}
+        }
+      };
+
+      const CAVES = [
+        {
+          artifact: "Artifact of the Hunter", cave: "Lower South Cave", coords: "~80.3 / 53.5",
+          diff: "Easy", dinos: "Baryonyx, Sabertooth, Raptor",
+          hazards: ["Tight corridors", "Moderate cold", "Arthropluera (armor shred)"],
+          tip: "Great first cave. Keep left/downhill to reach the water pool near the artifact."
+        },
+        {
+          artifact: "Artifact of the Clever", cave: "Central Cave", coords: "~41.5 / 46.9",
+          diff: "Easy–Medium", dinos: "Baryonyx, Sabertooth, Direwolf",
+          hazards: ["Megalosaurus (day sleeper)", "Araneo/Onyc", "Rabies (Mega Rabies)"],
+          tip: "Bring Lesser Antidote or Medical Brews just in case you get hit by Onyc or Megalania."
+        },
+        {
+          artifact: "Artifact of the Massive", cave: "Lava Cave (South East)", coords: "~70.6 / 86.1",
+          diff: "Medium", dinos: "Baryonyx, Thylacoleo, on foot w/ Grapples",
+          hazards: ["Extreme Heat", "Instant-death lava pits", "Jumping gaps"],
+          tip: "Bring Calien Soup, Water, and Grappling Hooks. Don't rush jumps near the lava!"
+        },
+        {
+          artifact: "Artifact of the Pack", cave: "Upper South Cave", coords: "~68.2 / 56.2",
+          diff: "Medium", dinos: "Baryonyx, Sabertooth",
+          hazards: ["Deep water pools", "Titanoboa / Sarco", "Maze-like turns"],
+          tip: "A Baryonyx handles both the land fights and the underwater sections effortlessly."
+        },
+        {
+          artifact: "Artifact of the Skylord", cave: "North West Cave", coords: "~19.3 / 19.0",
+          diff: "Medium (Tricky)", dinos: "On foot only (crouch gaps)",
+          hazards: ["Extreme Cold", "Instant-death pit falls", "Tight crouch tunnels"],
+          tip: "Bring Fur Armor, Fria Curry, and Grappling Hooks/Parachutes. Go slow around the ledge drops."
+        },
+        {
+          artifact: "Artifact of the Devourer", cave: "North East Cave (Carno Island)", coords: "~14.7 / 85.4",
+          diff: "Medium–Hard", dinos: "Thylacoleo, Baryonyx, or on foot w/ Grapples",
+          hazards: ["Deep vertical shaft", "Onyc swarms", "Easy to fall to bottom"],
+          tip: "A Grappling Hook or good Thylacoleo makes climbing back out much easier."
+        },
+        {
+          artifact: "Artifact of the Immune", cave: "Swamp Cave", coords: "~62.7 / 37.3",
+          diff: "Hard", dinos: "Megatherium (Cryo), Baryonyx, Frog",
+          hazards: ["Poison Gas (needs Gas Mask/SCUBA)", "High-level Arthropluera & bugs"],
+          tip: "Wear a Gas Mask or SCUBA (Mask + Tank + Leggings + Ghillie/Flak). A Megatherium shreds the bugs inside."
+        },
+        {
+          artifact: "Artifact of the Strong", cave: "Snow Cave (North)", coords: "~29.1 / 31.8",
+          diff: "Very Hard", dinos: "Yutyrannus / Rex (Cryo), or Baryonyx",
+          hazards: ["Freezing Cold", "Level 200–300+ Purlovia, Polar Bears & Yetis", "Crouch entrance"],
+          tip: "Bring high-level Fur Armor, Medical Brews, and Cryopodded heavy hitters. Purlovias will stun you off smaller mounts."
+        },
+        {
+          artifact: "Artifact of the Brute", cave: "Caverns of Lost Faith (West Underwater)", coords: "~53.1 / 10.0",
+          diff: "Hard (Underwater)", dinos: "Basilosaurus",
+          hazards: ["Deep water / SCUBA required", "Megalodon & Mantas", "Electro-stun Eels & Jellies"],
+          tip: "Basilosaurus is immune to jellyfish/eel stuns, making it the safest mount for this cave."
+        },
+        {
+          artifact: "Artifact of the Cunning", cave: "Caverns of Lost Hope (East Underwater)", coords: "~45.9 / 88.9",
+          diff: "Very Hard (Underwater)", dinos: "Basilosaurus (with pack mates) or Tusoteuthis",
+          hazards: ["Huge swarms of high-level sharks, eels & jellies", "Long underwater trek", "Easy to get lost"],
+          tip: "Bring extra SCUBA tanks and strong mate-boosted Basilosaurus. Take your time clearing each room."
+        }
+      ];
+
+      // --- STATE ---
+      let selectedKoDino = CREATURES.find(c => c.name === "Argentavis");
+      let selectedTameDino = CREATURES.find(c => c.name === "Argentavis");
+      let selectedWeapon = WEAPONS.find(w => w.name === "Longneck Rifle");
+
+      const STORAGE_KEY = "ark_asa_boss_checks_v1";
+      let bossChecks = {};
+      try { bossChecks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { bossChecks = {}; }
+
+      // --- RELIABLE SEARCHABLE DROPDOWN ---
+      function setupSearchSelect(wrapId, inputId, listId, items, getLabel, getTag, onSelect, initialLabel) {
+        const wrap = document.getElementById(wrapId);
+        const input = document.getElementById(inputId);
+        const list = document.getElementById(listId);
+        input.value = initialLabel;
+
+        function closeList() {
+          list.classList.remove("open");
+          wrap.classList.remove("is-open");
+        }
+
+        function openList(filterText) {
+          const q = filterText.trim().toLowerCase();
+          const matches = items.filter(it => getLabel(it).toLowerCase().includes(q));
+          list.innerHTML = matches.length
+            ? matches.map(it => {
+                const tag = getTag ? `<span class="tag">${getTag(it)}</span>` : "";
+                return `<div class="dropdown-item" data-label="${getLabel(it)}"><span>${getLabel(it)}</span>${tag}</div>`;
+              }).join("")
+            : `<div class="dropdown-item" style="color:var(--muted);cursor:default;">No matches found</div>`;
+          list.classList.add("open");
+          wrap.classList.add("is-open");
+        }
+
+        input.addEventListener("focus", () => openList(""));
+        input.addEventListener("click", () => openList(""));
+        input.addEventListener("input", () => openList(input.value));
+
+        list.addEventListener("mousedown", (e) => {
+          const row = e.target.closest(".dropdown-item");
+          if (!row || !row.dataset.label) return;
+          e.preventDefault();
+          const found = items.find(it => getLabel(it) === row.dataset.label);
+          if (found) {
+            input.value = getLabel(found);
+            closeList();
+            onSelect(found);
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!wrap.contains(e.target)) closeList();
+        });
+      }
+
+      function populateAmmo() {
+        document.getElementById("ammo-select").innerHTML = selectedWeapon.ammo
+          .map((a, i) => `<option value="${i}">${a.name} (${a.torpor} base torpor)</option>`)
+          .join("");
+      }
+
+      function populateFood() {
+        document.getElementById("tame-food").innerHTML = FOODS[selectedTameDino.diet]
+          .map((f, i) => `<option value="${i}">${f.name}</option>`)
+          .join("");
+      }
+
+      function updateKnockout() {
+        const level = Math.max(1, parseFloat(document.getElementById("ko-level").value) || 1);
+        const dmgPct = Math.max(100, parseFloat(document.getElementById("ko-dmg").value) || 100);
+        const ammoIdx = parseInt(document.getElementById("ammo-select").value) || 0;
+        const ammo = selectedWeapon.ammo[ammoIdx] || selectedWeapon.ammo[0];
+        const useHeadshot = document.getElementById("headshot-toggle").checked;
+        const overrideVal = document.getElementById("hs-override").value;
+
+        document.getElementById("hs-override-row").classList.toggle("visible", useHeadshot);
+
+        const defaultHs = selectedKoDino.headshot || 1.0;
+        const effectiveHs = useHeadshot
+          ? (overrideVal === "auto" ? defaultHs : parseFloat(overrideVal))
+          : 1.0;
+
+        const badge = document.getElementById("hs-mult-badge");
+        const note = document.getElementById("hs-note");
+
+        if (useHeadshot) {
+          badge.textContent = `(x${effectiveHs.toFixed(1)} active)`;
+          note.textContent = (overrideVal === "auto" && defaultHs <= 1.0)
+            ? `${selectedKoDino.name} typically has no headshot bonus (x1.0). Use the override below to force a multiplier.`
+            : `Applying x${effectiveHs.toFixed(1)} torpor multiplier per hit.`;
+        } else {
+          badge.textContent = defaultHs > 1.0 ? `(x${defaultHs.toFixed(1)} avail)` : `(no HS bonus)`;
+          note.textContent = defaultHs > 1.0
+            ? `Turn on to apply ${selectedKoDino.name}'s ~x${defaultHs.toFixed(1)} headshot bonus.`
+            : `${selectedKoDino.name} typically has no headshot bonus (x1.0).`;
+        }
+
+        const creatureTorpor = selectedKoDino.baseTorpor * (1 + 0.06 * (level - 1));
+        const torporPerShot = ammo.torpor * (dmgPct / 100) * effectiveHs;
+        const shotsNeeded = Math.ceil(creatureTorpor / torporPerShot);
+
+        document.getElementById("res-torpor").textContent = Math.round(creatureTorpor).toLocaleString();
+        document.getElementById("res-torpor-shot").textContent = torporPerShot.toFixed(1);
+        document.getElementById("res-shots").textContent = `${shotsNeeded} ${ammo.name}`;
+      }
+
+      function formatTime(sec) {
+        sec = Math.max(0, Math.round(sec));
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        return [h, m, s].map(v => String(v).padStart(2, "0")).join(":");
+      }
+
+      function updateTaming() {
+        const level = Math.max(1, parseFloat(document.getElementById("tame-level").value) || 1);
+        const tameSpeed = Math.max(0.1, parseFloat(document.getElementById("tame-speed").value) || 1);
+        const eatSpeed = Math.max(0.1, parseFloat(document.getElementById("eat-speed").value) || 1);
+        const foodList = FOODS[selectedTameDino.diet];
+        const foodIdx = parseInt(document.getElementById("tame-food").value) || 0;
+        const food = foodList[foodIdx] || foodList[0];
+
+        const requiredAffinity = selectedTameDino.affinityBase * (1 + 0.025 * (level - 1));
+        const foodNeeded = Math.ceil(requiredAffinity / (food.affinity * tameSpeed));
+        const totalSeconds = foodNeeded * (food.eatSec / eatSpeed);
+
+        const torporDrained = selectedTameDino.torporDrain * totalSeconds;
+        document.getElementById("res-tame-time").textContent = formatTime(totalSeconds);
+        document.getElementById("res-food-qty").textContent = `${foodNeeded} × ${food.name}`;
+        document.getElementById("res-narcotics").textContent = Math.ceil(torporDrained / 40).toLocaleString();
+        document.getElementById("res-narcoberries").textContent = Math.ceil(torporDrained / 7.5).toLocaleString();
+      }
+
+      // --- FULL-SCREEN CELEBRATION FX ---
+      const overlay = document.getElementById("celebration-overlay");
+      const canvas = document.getElementById("fx-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let fxRunning = false;
+      let fxFrame = null;
+      let burstTimer = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      const COLORS = ["#2dd4bf", "#f59e0b", "#fde047", "#a78bfa", "#38bdf8", "#f472b6", "#4ade80"];
+
+      function spawnBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 9.5;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            size: 3 + Math.random() * 6,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.012,
+            shape: Math.random() > 0.45 ? "rect" : "circle",
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25
+          });
+        }
+      }
+
+      function animateFx() {
+        if (!fxRunning) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14; // gravity
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+          p.rot += p.vRot;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 10;
+
+          if (p.shape === "rect") {
+            ctx.fillRect(-p.size, -p.size / 2, p.size * 2, p.size);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        fxFrame = requestAnimationFrame(animateFx);
+      }
+
+      function playVictorySound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const actx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+          notes.forEach((freq, idx) => {
+            const osc = actx.createOscillator();
+            const gain = actx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            const start = actx.currentTime + idx * 0.11;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(start);
+            osc.stop(start + 0.6);
+          });
+        } catch (e) {}
+      }
+
+      function triggerCelebration() {
+        const lvl = document.getElementById("tame-level").value || "150";
+        document.getElementById("celeb-dino-line").textContent =
+          `Level ${lvl} ${selectedTameDino.name} joined your tribe!`;
+
+        resizeCanvas();
+        particles = [];
+        overlay.classList.add("active");
+        fxRunning = true;
+        playVictorySound();
+
+        // Big opening bursts
+        const w = canvas.width, h = canvas.height;
+        spawnBurst(w * 0.5, h * 0.45, 110);
+        spawnBurst(w * 0.22, h * 0.3, 65);
+        spawnBurst(w * 0.78, h * 0.3, 65);
+
+        clearInterval(burstTimer);
+        burstTimer = setInterval(() => {
+          spawnBurst(w * (0.15 + Math.random() * 0.7), h * (0.15 + Math.random() * 0.5), 55);
+        }, 650);
+
+        cancelAnimationFrame(fxFrame);
+        animateFx();
+      }
+
+      function closeCelebration() {
+        overlay.classList.remove("active");
+        fxRunning = false;
+        clearInterval(burstTimer);
+        cancelAnimationFrame(fxFrame);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      document.getElementById("btn-full-tamed").addEventListener("click", triggerCelebration);
+      document.getElementById("btn-close-celeb").addEventListener("click", closeCelebration);
+
+      // --- BOSS CHECKLIST ---
+      function saveBossChecks() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bossChecks)); } catch (e) {}
+      }
+
+      function renderBossChecklist() {
+        const bossKey = document.getElementById("boss-select").value;
+        const diffKey = document.getElementById("boss-diff").value;
+        const data = BOSSES[bossKey][diffKey];
+        document.getElementById("boss-min-lvl").textContent = `Level ${data.minLvl}+`;
+
+        const listEl = document.getElementById("boss-checklist");
+        let doneCount = 0;
+
+        listEl.innerHTML = data.items.map(item => {
+          const key = `${bossKey}_${diffKey}_${item.name}`;
+          const checked = !!bossChecks[key];
+          if (checked) doneCount++;
+          return `
+            <li class="${checked ? "done" : ""}">
+              <label>
+                <input type="checkbox" data-key="${key}" ${checked ? "checked" : ""} />
+                <span>${item.name}</span>
+              </label>
+              <span class="badge-type ${item.type === "apex" ? "apex" : ""}">${item.type === "artifact" ? "Artifact" : "Tribute"}</span>
+            </li>`;
+        }).join("");
+
+        document.getElementById("boss-progress-text").textContent =
+          `${doneCount} / ${data.items.length} collected (saved automatically)`;
+      }
+
+      document.getElementById("boss-checklist").addEventListener("change", (e) => {
+        if (e.target.type !== "checkbox") return;
+        bossChecks[e.target.dataset.key] = e.target.checked;
+        saveBossChecks();
+        renderBossChecklist();
+      });
+
+      document.getElementById("btn-clear-boss").addEventListener("click", () => {
+        const bossKey = document.getElementById("boss-select").value;
+        const diffKey = document.getElementById("boss-diff").value;
+        BOSSES[bossKey][diffKey].items.forEach(item => {
+          delete bossChecks[`${bossKey}_${diffKey}_${item.name}`];
+        });
+        saveBossChecks();
+        renderBossChecklist();
+      });
+
+      document.getElementById("boss-select").addEventListener("change", renderBossChecklist);
+      document.getElementById("boss-diff").addEventListener("change", renderBossChecklist);
+
+      // --- CAVE PREP ---
+      function populateCaves() {
+        const sel = document.getElementById("cave-select");
+        sel.innerHTML = CAVES.map((c, i) => `<option value="${i}">${c.artifact} (${c.cave})</option>`).join("");
+        sel.addEventListener("change", renderCave);
+      }
+
+      function renderCave() {
+        const idx = parseInt(document.getElementById("cave-select").value) || 0;
+        const c = CAVES[idx];
+        document.getElementById("cave-name").textContent = c.cave;
+        document.getElementById("cave-coords").textContent = c.coords;
+        document.getElementById("cave-diff").textContent = c.diff;
+        document.getElementById("cave-dinos").textContent = c.dinos;
+        document.getElementById("cave-hazards").innerHTML =
+          c.hazards.map(h => `<span class="cave-tag warn">${h}</span>`).join("");
+        document.getElementById("cave-tip").textContent = `Tip: ${c.tip}`;
+      }
+
+      // --- INIT ---
+      setupSearchSelect("ko-dino-wrap", "ko-dino-search", "ko-dino-list", CREATURES,
+        c => c.name, c => c.headshot > 1 ? `HS x${c.headshot}` : c.diet,
+        c => { selectedKoDino = c; updateKnockout(); }, selectedKoDino.name);
+
+      setupSearchSelect("tame-dino-wrap", "tame-dino-search", "tame-dino-list", CREATURES,
+        c => c.name, c => c.diet,
+        c => { selectedTameDino = c; populateFood(); updateTaming(); }, selectedTameDino.name);
+
+      setupSearchSelect("weapon-wrap", "weapon-search", "weapon-list", WEAPONS,
+        w => w.name, w => `${w.ammo.length} ammo`,
+        w => { selectedWeapon = w; populateAmmo(); updateKnockout(); }, selectedWeapon.name);
+
+      ["ko-level", "ko-dmg", "ammo-select", "headshot-toggle", "hs-override"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateKnockout);
+        document.getElementById(id).addEventListener("change", updateKnockout);
+      });
+
+      ["tame-level", "tame-food", "tame-speed", "eat-speed"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateTaming);
+        document.getElementById(id).addEventListener("change", updateTaming);
+      });
+
+      populateAmmo();
+      populateFood();
+      updateKnockout();
+      updateTaming();
+      renderBossChecklist();
+      populateCaves();
+      renderCave();
+    });
+  </script>
 </body>
 </html>
