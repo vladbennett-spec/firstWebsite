@@ -1,0 +1,15 @@
+{
+  "name": "Ark: Survival Ascended Companion",
+  "short_name": "Ark Companion",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1118",
+  "theme_color": "#2dd4bf",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1995/1995574.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
